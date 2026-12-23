@@ -1,0 +1,48 @@
+# Settings for the blamegraph gate, tuned for GitHub-hosted runners (ubuntu-latest, 4 vCPUs,
+# no hardware counters). The reasoning follows docs/calibration.md in the blamegraph repository.
+# Every key is optional; the values below are written out so that you can see and change them.
+
+[run]
+# Ten runs per side were enough in blamegraph's own calibration on hosted runners (no false
+# alarms in 310 identical-binary comparisons). Each run of logstat takes about a second.
+runs = 10
+# One unrecorded run per side warms the page cache and the CPU before measuring.
+warmup = 1
+# Hosted x86_64 runners are virtual machines without a PMU, so only the software clock
+# (cpu-clock) works. 999 Hz gives about a thousand samples per run of this program.
+sample_hz = 999
+# Only CPU time. The lock metric needs a futex tracepoint that hosted runners do not have,
+# and logstat is single threaded and spends its time on the CPU.
+metrics = ["cpu"]
+# logstat is built with frame pointers (.cargo/config.toml), so the cheap method works.
+call_graph = "fp"
+
+[stats]
+# At most 5 percent of the functions reported as regressed may be false alarms.
+fdr = 0.05
+# A group of runs whose wall time varies by more than 30 percent is called too noisy to judge,
+# and the gate answers "inconclusive" (exit code 4) instead of guessing.
+max_cv = 0.30
+
+# A change has to exceed both the relative and the absolute value to count. These are the
+# defaults, which the calibration found safe on hosted runners. Lowering min_rel to 0.05 finds
+# smaller regressions but was only checked against a synthetic program there; run an A/A
+# comparison of your own program first.
+[thresholds.cpu]
+min_rel = 0.10
+min_abs = 0.010
+[thresholds.wall]
+min_rel = 0.05
+min_abs = 0.010
+
+[filter]
+# Standard library frames and unresolved addresses are never the culprit you can fix.
+exclude = ["[unknown]", "std::*"]
+
+[build]
+# Each side is built in its own git worktree with this command.
+command = "cargo build --release"
+bin = "target/release/logstat"
+# The built-in benchmark: a deterministic synthetic log, no input files.
+args = ["--bench"]
+timeout_secs = 900
