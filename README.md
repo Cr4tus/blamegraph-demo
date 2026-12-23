@@ -6,7 +6,7 @@ This repository is a demo and playground for [blamegraph](https://github.com/Cr4
 
 ## See the gate work
 
-Nothing here has been merged and no pull requests are open. Open them yourself, ideally in your own fork or copy of this repository, so that the demo stays tidy:
+Nothing here has been merged. Two pull requests are left open on purpose so that you can see what the gate reports: [#1](https://github.com/Cr4tus/blamegraph-demo/pull/1) from `demo/regression` and [#2](https://github.com/Cr4tus/blamegraph-demo/pull/2) from `demo/clean`. To try it on your own copy, fork this repository and open pull requests from these branches:
 
 | Branch | What it changes | Expected result | Open a pull request |
 |---|---|---|---|
