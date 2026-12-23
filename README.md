@@ -47,7 +47,7 @@ Pull requests from forks get a read-only token, so the action cannot comment on 
 You need Linux, `perf`, git and a Rust toolchain. The gate builds both revisions in temporary git worktrees, so your working tree is not touched.
 
 ```sh
-git clone https://github.com/Cr4tus/blamegraph && git -C blamegraph checkout 20aae4d930212cd6953c1eddee06b02116a67d4a
+git clone https://github.com/Cr4tus/blamegraph && git -C blamegraph checkout a3c3369c952aed51727aaf5bc6afdea8aff4caa4
 cargo build --release --locked --manifest-path blamegraph/Cargo.toml -p blamegraph
 sudo sysctl kernel.perf_event_paranoid=1        # or -1; 2 only allows user-space samples
 
