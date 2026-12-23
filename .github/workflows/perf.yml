@@ -13,7 +13,7 @@ env:
   # After the release exists, delete the "Build blamegraph" and "Cache blamegraph" steps, remove
   # the binary-path input below and set the action to `Cr4tus/blamegraph@v0.1.0`; the action
   # then downloads and verifies the release binary itself.
-  BLAMEGRAPH_COMMIT: 6644c1f6a3fd98a8d7d65a21a1406692e8cb1e32
+  BLAMEGRAPH_COMMIT: 1691a8b2d77a3c3af72199ce023c42802a5f045a
 
 jobs:
   perf:
@@ -53,7 +53,7 @@ jobs:
 
       - name: Run the gate
         # Pinned to the same commit as the binary. With a release: Cr4tus/blamegraph@v0.1.0
-        uses: Cr4tus/blamegraph@6644c1f6a3fd98a8d7d65a21a1406692e8cb1e32
+        uses: Cr4tus/blamegraph@1691a8b2d77a3c3af72199ce023c42802a5f045a
         with:
           binary-path: /home/runner/blamegraph-bin/blamegraph
           # The build command, the program and its arguments, the thresholds and the number of
