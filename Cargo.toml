@@ -1,0 +1,13 @@
+[package]
+name = "logstat"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "Summarises a web access log: requests, errors and latency percentiles per endpoint. Demo program for blamegraph."
+
+[dependencies]
+
+[profile.release]
+# Keep function names and line tables so that blamegraph can name the culprit.
+debug = 1
