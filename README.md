@@ -31,8 +31,7 @@ The exit code of the gate is the result of the check:
 
 1. Check out with `fetch-depth: 0`, because both the base and the head commit must be present.
 2. Install `perf` and set `kernel.perf_event_paranoid=-1`, as the blamegraph CI setup guide says.
-3. Build blamegraph from a pinned commit of its repository and cache the binary. There is no release yet, so there is nothing to download.
-4. Run the blamegraph action, pinned to the same commit, with `binary-path` pointing at that binary.
+3. Run the blamegraph action, pinned to the commit of the `v0.1.0` tag. The action downloads the release binary and its shim and verifies the checksum.
 
 The action reads everything else from `blamegraph.toml`: the build command (`cargo build --release`), the binary, the arguments (`--bench`), the number of runs and the thresholds. Each choice has a comment next to it. In short, it uses 10 runs and one warm-up run, 999 Hz sampling of the CPU clock because hosted runners have no hardware counters, only the CPU metric, and the default thresholds (a function must get at least 10 percent and 10 ms slower to count).
 
@@ -88,18 +87,6 @@ Each comparison used 10 runs per side and one warm-up run, with the settings in 
 
 On a Mac, the benchmark took about 1.3 seconds of user time on `main` and about 2.2 seconds on `demo/regression` (three runs each, measured with `time`), roughly 67 percent more. That is a larger slowdown than the 10 percent threshold needs, so these runs show that the gate catches an obvious regression on this setup. They do not show how small a regression it can find on `logstat`. Four comparisons are also too few to estimate a false alarm rate.
 
-
-## Once blamegraph v0.1.0 exists
-
-Replace the cache, build and `binary-path` parts of `perf.yml` with the released action, which downloads the binary and checks its SHA-256:
-
-```yaml
-      - uses: Cr4tus/blamegraph@v0.1.0
-        with:
-          config: blamegraph.toml
-```
-
-Delete the `BLAMEGRAPH_COMMIT` variable and the two steps that build and cache blamegraph. As of now no release or tag exists, which is why the workflow builds from a pinned commit.
 
 ## What to expect from shared runners
 
