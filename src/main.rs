@@ -93,16 +93,19 @@ fn generate_log(seed: u64, lines: usize) -> String {
     log
 }
 
+/// Returns the `n`th space separated field of a line, counting from zero.
+#[inline(never)]
+fn field(line: &str, n: usize) -> Option<&str> {
+    line.split(' ').nth(n)
+}
+
 #[inline(never)]
 fn parse_line(line: &str) -> Option<Entry<'_>> {
-    let mut parts = line.split(' ');
-    let _ip = parts.next()?;
-    let _method = parts.next()?;
-    let path = parts.next()?;
-    let status = parts.next()?.parse().ok()?;
-    let _bytes: u64 = parts.next()?.parse().ok()?;
-    let latency_us = parts.next()?.parse().ok()?;
-    if parts.next().is_some() {
+    let path = field(line, 2)?;
+    let status = field(line, 3)?.parse().ok()?;
+    let _bytes: u64 = field(line, 4)?.parse().ok()?;
+    let latency_us = field(line, 5)?.parse().ok()?;
+    if field(line, 6).is_some() {
         return None;
     }
     Some(Entry {
