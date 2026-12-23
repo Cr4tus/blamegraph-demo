@@ -56,6 +56,16 @@ struct Stats {
     latencies: Vec<u32>,
 }
 
+impl Stats {
+    fn record(&mut self, status: u16, latency_us: u32) {
+        self.requests += 1;
+        if status >= 500 {
+            self.errors += 1;
+        }
+        self.latencies.push(latency_us);
+    }
+}
+
 struct Row {
     endpoint: String,
     requests: u64,
@@ -139,12 +149,10 @@ fn aggregate(log: &str) -> HashMap<String, Stats> {
             continue; // malformed lines are skipped
         };
         let key = normalize_path(entry.path);
-        let stats = by_endpoint.entry(key).or_default();
-        stats.requests += 1;
-        if entry.status >= 500 {
-            stats.errors += 1;
-        }
-        stats.latencies.push(entry.latency_us);
+        by_endpoint
+            .entry(key)
+            .or_default()
+            .record(entry.status, entry.latency_us);
     }
     by_endpoint
 }
