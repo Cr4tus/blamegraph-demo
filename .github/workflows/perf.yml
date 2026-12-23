@@ -1,0 +1,61 @@
+# Performance gate: builds the pull request's base and head, profiles both with perf and fails
+# the check on a statistically confirmed CPU regression. Settings are in blamegraph.toml.
+name: Performance gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # blamegraph has no release yet, so it is built from this exact commit of its repository.
+  # After the release exists, delete the "Build blamegraph" and "Cache blamegraph" steps, remove
+  # the binary-path input below and set the action to `Cr4tus/blamegraph@v0.1.0`; the action
+  # then downloads and verifies the release binary itself.
+  BLAMEGRAPH_COMMIT: 6644c1f6a3fd98a8d7d65a21a1406692e8cb1e32
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    # The action posts the comment only for pull requests from this repository. Pull requests
+    # from forks get a read-only token; they still run the gate and fail the check.
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the base and the head commit must both be present
+
+      - name: Install perf and allow sampling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y "linux-tools-$(uname -r)" linux-tools-common
+          sudo sysctl kernel.perf_event_paranoid=-1
+
+      - name: Cache blamegraph
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/blamegraph-bin
+          key: blamegraph-${{ env.BLAMEGRAPH_COMMIT }}-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Build blamegraph
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install stable --profile minimal
+          git clone --quiet https://github.com/Cr4tus/blamegraph "$RUNNER_TEMP/blamegraph-src"
+          git -C "$RUNNER_TEMP/blamegraph-src" checkout --quiet "$BLAMEGRAPH_COMMIT"
+          cargo build --release --locked --manifest-path "$RUNNER_TEMP/blamegraph-src/Cargo.toml" -p blamegraph
+          mkdir -p ~/blamegraph-bin
+          cp "$RUNNER_TEMP/blamegraph-src/target/release/blamegraph" ~/blamegraph-bin/blamegraph
+
+      - name: Run the gate
+        # Pinned to the same commit as the binary. With a release: Cr4tus/blamegraph@v0.1.0
+        uses: Cr4tus/blamegraph@6644c1f6a3fd98a8d7d65a21a1406692e8cb1e32
+        with:
+          binary-path: /home/runner/blamegraph-bin/blamegraph
+          # The build command, the program and its arguments, the thresholds and the number of
+          # runs all come from blamegraph.toml.
+          config: blamegraph.toml
