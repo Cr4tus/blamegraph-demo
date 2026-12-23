@@ -103,7 +103,7 @@ Delete the `BLAMEGRAPH_COMMIT` variable and the two steps that build and cache b
 
 ## What to expect from shared runners
 
-GitHub-hosted runners are shared virtual machines without hardware counters. blamegraph's own calibration found no false alarms in 310 comparisons of identical binaries on hosted runners, but it used a synthetic CPU-bound program, and `logstat` is a different program. The workflow in this repository has not yet run for a pull request; its first results will be the first data about this program on hosted hardware.
+GitHub-hosted runners are shared virtual machines without hardware counters. blamegraph's own calibration found no false alarms in 310 comparisons of identical binaries on hosted runners, but it used a synthetic CPU-bound program, and `logstat` is a different program. The workflow in this repository has run for the two open pull requests, once each so far. Pull request #1 failed the check with 13 metrics significantly worse and `logstat::field` among the culprits; pull request #2 passed. Two runs are not a false-positive rate, only a first look at this program on hosted hardware.
 
 - A failing check (exit code 1) means the statistics found a slowdown larger than the thresholds in at least one function. Read the culprit table and the flamegraph, then decide whether the change is worth its cost.
 - An inconclusive check (exit code 4) means the runs varied too much to decide, or there were too few. Re-run the job, or use more runs. Do not raise `max_cv` without first comparing a revision with itself on the same runner.
