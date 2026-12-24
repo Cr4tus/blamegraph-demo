@@ -30,9 +30,9 @@ jobs:
       - name: Run the gate
         # Pinned to the commit of the v0.1.0 tag. The action downloads the release binary for
         # that version and verifies its checksum.
-        uses: Cr4tus/blamegraph@d272517b5548ab17a392b5189eb27248cb174cc4 # v0.1.0
+        uses: Cr4tus/blamegraph@8ebbbd0f353226f198698039928bd73c7aa35262 # v0.1.1
         with:
-          version: v0.1.0
+          version: v0.1.1
           # The build command, the program and its arguments, the thresholds and the number of
           # runs all come from blamegraph.toml.
           config: blamegraph.toml
